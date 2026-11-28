@@ -95,5 +95,3 @@ if __name__ == '__main__':
     asyncio.run(main(   tobe_send=prompt,
                         # random.randrange(1,100)
                         user_id=19))
-
-

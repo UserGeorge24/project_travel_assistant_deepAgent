@@ -1,19 +1,19 @@
-## Used techs
+# Used techs
 
-# Agents:
+## Agents:
 
     	- Deep agents (create_deep_agent())
     	- Subagents (subagents: Sequence[SubAgent | CompiledSubAgent | AsyncSubAgent])
 
-# MCP servers
+## MCP servers
 
     	- MultiServerMCPClient()
 
-# Model
+## Model
 
     	- Ollama gpt-oss:20b-cloud with langchain_ollama
 
-# Memory management
+## Memory management
 
     	- Short term memory (InMemorySaver())
     	- Long term memory:
