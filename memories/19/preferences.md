@@ -7,3 +7,4 @@
 
 ## Airplane Preferences
 - First class
+- Prefer non-smoking rooms

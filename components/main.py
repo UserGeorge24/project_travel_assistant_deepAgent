@@ -4,8 +4,9 @@ from get_model_instance import init_ollama_gpt_model
 import asyncio
 from kiwi_agent import get_kiwi_agent
 from airbnb_agent import get_airbnb_agent
+from breckenwander_agent import get_breckenwander_agent
 from orchestra_agent import ORCHESTRA_AGENT_SYSTEM_PROMPT
-from printer import print_out
+from printer import print_agent_result
 from langgraph.checkpoint.memory import InMemorySaver
 from typing import Any
 from deepagents.backends import (
@@ -24,7 +25,10 @@ async def get_sub_agents():
 # 2. Build airbnb agent
     airbnb_agent = await get_airbnb_agent()
 
-    subagents = [kiwi_agent,airbnb_agent]
+# 3. Get Breckenwander agent
+    breckenwander_agent = await get_breckenwander_agent()
+
+    subagents = [kiwi_agent, airbnb_agent, breckenwander_agent]
     return subagents
 
 async def get_main_agent(user_id:int):
@@ -71,7 +75,7 @@ async def get_main_agent(user_id:int):
 async def main(tobe_send:Any, user_id:int):
 
     agent_orchestra = await get_main_agent(user_id)
-
+    
     result = await agent_orchestra.ainvoke(
                 tobe_send,
                 stream_mode="messages", 
@@ -79,19 +83,27 @@ async def main(tobe_send:Any, user_id:int):
                 version="v2"           
     )
 
-    print_out(result)
+    return result
 
 if __name__ == '__main__':
 
+    """
+        " From date is 17 of may, the to date is 24 of May. " \
+        " Searh for an airplane schedules, I prefer the second class." \
+        " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
+        " the self check-in and the waterfront houses." \
+        " I will travel alone and Im looking for in range 100-500 eur / night." \
+    """
+        
     prompt={ "messages":[   
-                            HumanMessage(   " I want to travel from Budapest to Rome at 2027. " \
-                                            " From date is 17 of may, the to date is 24 of May. " \
-                                            " Searh for an airplane schedules, I prefer the first class." \
-                                            " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
-                                            " the self check-in and the waterfront houses." \
-                                            " I will travel alone and Im looking for in range 100-500 eur / night.")
+                        HumanMessage(   " I want to travel from Budapest to Rome at 2027. " \
+                                        " What should I do in Rome in May, I need some todos tours, and activities, the top 3" \
+                                        " Use the breckenwander_agent for this task" 
+                                    )
                         ]}
 
-    asyncio.run(main(   tobe_send=prompt,
+    result=asyncio.run(main(   tobe_send=prompt,
                         # random.randrange(1,100)
                         user_id=19))
+
+    print_agent_result(result)
