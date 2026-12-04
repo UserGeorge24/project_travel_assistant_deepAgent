@@ -16,6 +16,7 @@ from deepagents.backends import (
 )
 from pathlib import Path
 import random
+from pprint import pprint 
 
 async def get_sub_agents():
 
@@ -76,18 +77,28 @@ async def main(tobe_send:Any, user_id:int):
 
     agent_orchestra = await get_main_agent(user_id)
     
-    result = await agent_orchestra.ainvoke(
-                tobe_send,
-                stream_mode="messages", 
-                config= {"configurable":{"thread_id":"1"}}, 
-                version="v2"           
-    )
+    #result = await agent_orchestra.ainvoke(
+    #            tobe_send,
+    #            stream_mode="messages", 
+    #            config= {"configurable":{"thread_id":"1"}}, 
+    #           version="v2"           
+    #)
 
-    return result
+    
+    async for chunk in agent_orchestra.astream(
+        tobe_send,
+        stream_mode=["values"],
+        config= {"configurable":{"thread_id":"1"}}, 
+        version="v2"           
+    ):
+        pprint(chunk)
+
+    #return result
 
 if __name__ == '__main__':
 
     """
+        " I want to travel from Budapest to Rome at 2027. " \
         " From date is 17 of may, the to date is 24 of May. " \
         " Searh for an airplane schedules, I prefer the second class." \
         " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
@@ -96,9 +107,14 @@ if __name__ == '__main__':
     """
         
     prompt={ "messages":[   
-                        HumanMessage(   " I want to travel from Budapest to Rome at 2027. " \
-                                        " What should I do in Rome in May, I need some todos tours, and activities, the top 3" \
-                                        " Use the breckenwander_agent for this task" 
+                        HumanMessage(   
+                                        " I want to travel from Budapest to Rome at 2027. " \
+                                        " From date is 17 of may, the to date is 24 of May. " \
+                                        " Searh for an airplane schedules, I prefer the second class." \
+                                        " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
+                                        " the self check-in and the waterfront houses." \
+                                        " I will travel alone and Im looking for in range 100-500 eur / night." \
+                                        " I need some todos, tours, and activities in Rome at above range. "
                                     )
                         ]}
 
@@ -106,4 +122,4 @@ if __name__ == '__main__':
                         # random.randrange(1,100)
                         user_id=19))
 
-    print_agent_result(result)
+    #print_agent_result(result)

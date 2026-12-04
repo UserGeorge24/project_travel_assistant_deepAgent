@@ -33,7 +33,15 @@ def print_agent_result(result: dict):
     print("LANGCHAIN AGENT EXECUTION RESULT")
     print("=" * 80)
 
-    messages = result.get("messages", [])
+    # Handle dictionary results (LangChain / LangGraph)
+    if isinstance(result, dict):
+        messages = result.get("messages", [])
+
+    # Handle list results
+    elif isinstance(result, list):
+        messages = result
+
+    #messages = result.get("messages", [])
 
     print(f"\nTotal messages: {len(messages)}")
 

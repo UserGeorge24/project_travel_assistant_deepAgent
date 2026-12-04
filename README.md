@@ -7,14 +7,22 @@
 
 ## MCP servers
 
-    	- MultiServerMCPClient()
+    - Used library: MultiServerMCPClient()
+    - Used MCPs:
+    	- Kiwi
+    	- Airbnb
+    	- BreckenWander
 
 ## Model
 
-    	- Ollama gpt-oss:20b-cloud with langchain_ollama
+    - Ollama gpt-oss:20b-cloud with langchain_ollama
 
 ## Memory management
 
-    	- Short term memory (InMemorySaver())
-    	- Long term memory:
-    						- User-scoped memory (CompositeBackend(), StateBackend() as default and FilesystemBackend() for a permanent and separated user memory)
+    - Short term memory (InMemorySaver())
+    - Long term memory:
+    	- User-scoped memory (CompositeBackend(), StateBackend() as default and FilesystemBackend() for a permanent and separated user memory)
+
+## Tools
+
+    - Exclude tools from langchain agent

@@ -20,21 +20,17 @@ BRECKENWANDER_SYSTEM_PROMPT=  """
                         - Sightseeing activities
                         - Local attractions and things to do
 
-                        Use Peek MCP tools whenever the user requests bookable
+                        Use Breckenwander 'search_experiences' tool whenever the user requests bookable
                         experiences or activities.
 
                         Use the actual search criteria provided by the user.
-                        Do not invent prices, availability, or experiences.
-
-                        If Peek does not return relevant results, explain that
-                        clearly instead of fabricating recommendations.
                     """
 
 async def get_breckenwander_tools():
     breckenwander_client= MultiServerMCPClient(
                                         {
                                             "breckenwander": {
-                                                "transport": "streamable-http",
+                                                "transport": "streamable_http",
                                                 "url": "https://mcp.breckenwander.com/mcp"
                                             }
                                         }
@@ -42,7 +38,7 @@ async def get_breckenwander_tools():
 
     tools = await breckenwander_client.get_tools( )
 
-    # Only allow the search_experiencies
+    # Only allow the search_experiences
     # The other tools are covered my another agents
     #      'search_flights', 'search_hotels', 'build_trip'
     tools = select_tools( tools = tools,
@@ -53,7 +49,7 @@ async def get_breckenwander_tools():
 
     return tools
 
-async def get_breckenwander_agent(prompt:str):
+async def get_breckenwander_agent( ):
 
     breckenwander_mcp_tools= await get_breckenwander_tools()
 
