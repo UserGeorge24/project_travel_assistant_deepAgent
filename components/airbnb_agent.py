@@ -37,7 +37,7 @@ async def get_airbnb_agent() -> Any:
         "description": AIRBNB_DESCRIPTION,
         "system_prompt": AIRBNB_SYSTEM_PROMPT,
         "tools": airbnb_tools,
-        "model": airbnb_model,
+        "model": airbnb_model
     }
 
     return kiwi_agent
