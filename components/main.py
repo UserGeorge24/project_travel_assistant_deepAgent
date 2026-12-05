@@ -2,9 +2,9 @@ from deepagents import create_deep_agent
 from langchain.messages import HumanMessage
 from get_model_instance import init_ollama_gpt_model
 from kiwi_agent import get_kiwi_agent
-from airbnb_agent import get_airbnb_agent
+from airbnb_agent import get_airbnb_agent, trim_messages
 from breckenwander_agent import get_breckenwander_agent
-from orchestra_agent import ORCHESTRA_AGENT_SYSTEM_PROMPT, trim_messages
+from orchestra_agent import ORCHESTRA_AGENT_SYSTEM_PROMPT
 from printer import print_agent_result
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.agents.middleware import ModelFallbackMiddleware, ModelCallLimitMiddleware, PIIMiddleware
@@ -70,14 +70,13 @@ async def get_main_agent(user_id:int):
         checkpointer    = InMemorySaver(), # Used for short term in memory, memory management 
         memory          = ["/memories/preferences.md"], # Tells the agent which files are its memory in virtual level
         backend         = backend,
-        middleware      = [ trim_messages,
-
+        middleware      = [ #trim_messages,
                         # If the main model was failed than than a fallback can be used
                         # It can be used if the main model reached a call limit below
                         # TODO => ModelFallbackMiddleware(""),
                         # The middleware tracks the number of model calls made during a single run (invocation) of the agent 
                             ModelCallLimitMiddleware(run_limit=10,
-                                                     exit_behavior="error" ),
+                                                     exit_behavior="end" ),
                         # Lets hide the personal data, it works only for cerdit card for the input and use the built in mechanism
                         # So the card data wont be sent to the model, it will be redacted and the model will see only a [REDACTED_CREDIT_CARD] text
                             PIIMiddleware("credit_card",
@@ -117,13 +116,19 @@ if __name__ == '__main__':
         " Searh for an airplane schedules, I prefer the second class." \
         " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
         " the self check-in and the waterfront houses." \
-        " I will travel alone and Im looking for in range 100-500 eur / night." \
+        " I will travel alone and Im looking for in range 100-500 EUR / night." \
         " I need some todos, tours, and activities in Rome at above range. "    
     """
         
     prompt={ "messages":[   
                         HumanMessage(   
-                                        " My bank card data 4111 1111 1111 1111, i want to travel from Budapest to Rome at 2027. " \
+                                        " I want to travel from Budapest to Rome at 2027. " \
+                                        " From date is 17 of may, the to date is 24 of May. " \
+                                        " Searh for an airplane schedules, I prefer the second class." \
+                                        " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
+                                        " the self check-in and the waterfront houses." \
+                                        " I will travel alone and Im looking for in range 100-500 EUR / night." \
+                                        " I need some todos, tours, and activities in Rome at above dates. "
                                     )
                         ]}
 
