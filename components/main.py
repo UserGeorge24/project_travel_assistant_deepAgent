@@ -2,10 +2,9 @@ from deepagents import create_deep_agent
 from langchain.messages import HumanMessage
 from get_model_instance import init_ollama_gpt_model
 from kiwi_agent import get_kiwi_agent
-from airbnb_agent import get_airbnb_agent, trim_messages
+from airbnb_agent import get_airbnb_agent
 from breckenwander_agent import get_breckenwander_agent
 from orchestra_agent import ORCHESTRA_AGENT_SYSTEM_PROMPT
-from printer import print_agent_result
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.agents.middleware import ModelFallbackMiddleware, ModelCallLimitMiddleware, PIIMiddleware
 from typing import Any
@@ -17,7 +16,7 @@ from pathlib import Path
 import random
 import asyncio
 from pprint import pprint 
-import re
+import os
 
 async def get_sub_agents():
 
@@ -70,10 +69,11 @@ async def get_main_agent(user_id:int):
         checkpointer    = InMemorySaver(), # Used for short term in memory, memory management 
         memory          = ["/memories/preferences.md"], # Tells the agent which files are its memory in virtual level
         backend         = backend,
-        middleware      = [ #trim_messages,
+        middleware      = [
                         # If the main model was failed than than a fallback can be used
                         # It can be used if the main model reached a call limit below
-                        # TODO => ModelFallbackMiddleware(""),
+                        # For future improvement => 
+                        #   ModelFallbackMiddleware(""),
                         # The middleware tracks the number of model calls made during a single run (invocation) of the agent 
                             ModelCallLimitMiddleware(run_limit=10,
                                                      exit_behavior="end" ),
@@ -89,15 +89,7 @@ async def get_main_agent(user_id:int):
 async def main(tobe_send:Any, user_id:int):
 
     agent_orchestra = await get_main_agent(user_id)
-    
-    #result = await agent_orchestra.ainvoke(
-    #            tobe_send,
-    #            stream_mode="messages", 
-    #            config= {"configurable":{"thread_id":"1"}}, 
-    #           version="v2"           
-    #)
 
-    
     async for chunk in agent_orchestra.astream(
         tobe_send,
         stream_mode=["values"],
@@ -106,34 +98,32 @@ async def main(tobe_send:Any, user_id:int):
     ):
         pprint(chunk)
 
-    #return result
-
 if __name__ == '__main__':
 
-    """
-        " I want to travel from Budapest to Rome at 2027. " \
-        " From date is 17 of may, the to date is 24 of May. " \
-        " Searh for an airplane schedules, I prefer the second class." \
-        " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
-        " the self check-in and the waterfront houses." \
-        " I will travel alone and Im looking for in range 100-500 EUR / night." \
-        " I need some todos, tours, and activities in Rome at above range. "    
-    """
+    # Check if the required environment variables are set
+    #for key in [
+    #    "OLLAMA_API_KEY",
+    #    "LANGSMITH_API_KEY",
+    #    "LANGSMITH_TRACING",
+    #    "LANGSMITH_ENDPOINT",
+    #]:
+    #    print(f"{key}: {bool(os.getenv(key))}")
+
+    sample_prompt="""
+                    " I want to travel from Budapest to Helsinki at 2027. " \
+                    " From date is 20 of november, the to date is 24 of november. " \
+                    " Searh for an airplane schedules, I prefer the second class." \
+                    " I need an airbnb accomodation as well, i prefer the sauna," \
+                    " self check-in and the animal friendly houses." \
+                    " I will travel alone and Im looking for in range 100-500 EUR / night." \
+                    " I need some todos, tours, and activities in Helsinki between 20 - 24 of november. " \
+                    " I prefer the catacombs, the museums, and the historical places. "   
+                """
         
     prompt={ "messages":[   
-                        HumanMessage(   
-                                        " I want to travel from Budapest to Rome at 2027. " \
-                                        " From date is 17 of may, the to date is 24 of May. " \
-                                        " Searh for an airplane schedules, I prefer the second class." \
-                                        " I need an airbnb accomodation as well, i prefer the accesiblity with wheelchair and"
-                                        " the self check-in and the waterfront houses." \
-                                        " I will travel alone and Im looking for in range 100-500 EUR / night." \
-                                        " I need some todos, tours, and activities in Rome at above dates. "
-                                    )
+                        HumanMessage( content=sample_prompt )
                         ]}
 
     result=asyncio.run(main(   tobe_send=prompt,
-                        # random.randrange(1,100)
-                        user_id=19))
-
-    #print_agent_result(result)
+                        #       random.randrange(1,100)
+                                user_id=30))

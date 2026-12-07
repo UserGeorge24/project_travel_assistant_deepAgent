@@ -1,35 +1,50 @@
-# Used techs
+# Travel assistant
 
-## Agents:
+This application can be used to search for accomodations, airplanes and experiencies via the following MCPs:
 
-    	- Deep agents (create_deep_agent())
-    	- Subagents (subagents: Sequence[SubAgent | CompiledSubAgent | AsyncSubAgent])
+    - Airbnb
+    - Kiwi
+    - Breckenwander (only just the search_experiences tool is allowed)
 
-## MCP servers
+# Purpose of the development
 
-    - Used library: MultiServerMCPClient()
-    - Used MCPs:
+The goal of the development was to discover how does the deepagents and langchain agents are working in python enviroment, and use their basic features. Than I used Langsmith for tracking and debugging purposes as well.
+
+## Used techs
+
+### Agents:
+
+    - Deep agent
+    - Langchain agent
+
+### MCP servers
+
+    - Used MCPs (MultiServerMCPClient):
     	- Kiwi
     	- Airbnb
     	- BreckenWander
 
-## Model
+### Model
 
-    - Ollama gpt-oss:20b-cloud with langchain_ollama
+    - Ollama gpt-oss:20b-cloud (ChatOllama)
 
-## Memory management
+### Memory management
 
     - Short term memory (checkpointer=InMemorySaver())
     - Long term memory:
     	- User-scoped memory (CompositeBackend(), StateBackend() as default and FilesystemBackend() for a permanent and separated user memory)
 
-## Tools
+### Tools
 
-    - Exclude tools from langchain agent
+    - MCP delivered tools (some of them were excluded)
     - Deepagent native tools
 
-## Middlewares
+### Middlewares
 
-    - ModelFallbackMiddleware() - Used for make a robust agent system. The fall back model called if the main is not available or       reached the limit
     - ModelCallLimitMiddleware() - Set a invoke limit for a model to avoid the overcost effect
     - PIIMiddleware() - Protect the user against the sended credit card data by mistake with built in langchain mechanism
+
+### Future improvements / feature enhancement
+
+    - ModelFallbackMiddleware() - Used for make a robust agent system. The fall back model called if the main is not available or reached the limit
+    - Before/after agent/model middleware

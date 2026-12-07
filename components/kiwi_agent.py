@@ -13,8 +13,6 @@ KIWI_AGENT_NAME="kiwi_airplane_agent"
 
 async def get_kiwi_agent():
 
-# TODO: Wheter run or not, do not start it again
-
     kiwi_client= MultiServerMCPClient(
                                         {
                                             SERVER_NAME: {
